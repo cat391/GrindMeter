@@ -10,6 +10,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { UserAuth } from "../context/AuthContext";
+import useTimerEntries from "./useTimerEntries";
 
 const BATCH_LIMIT = 500;
 
@@ -45,6 +46,17 @@ export default function DeleteData({ className = "" }) {
   const [error, setError] = useState("");
   const { categories } = useCategoryContext();
   const { user } = UserAuth();
+  const { entries } = useTimerEntries(user?.email);
+  // Deleted categories keep their time, so it can still be erased here
+  const names = [
+    ...new Set([
+      ...categories.filter((category) => category !== "None"),
+      ...entries
+        .map(({ category }) => category)
+        .filter((category) => category !== "No Category")
+        .sort(),
+    ]),
+  ];
 
   const closeDialog = () => dialogRef.current.close();
 
@@ -103,13 +115,11 @@ export default function DeleteData({ className = "" }) {
             >
               <option value="">Select data</option>
               <option value="All Data">All Data</option>
-              {categories
-                .filter((category) => category !== "None")
-                .map((category) => (
-                  <option key={category} value={category}>
-                    {category}
-                  </option>
-                ))}
+              {names.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
               <option value="None">No Category</option>
             </select>
           </label>

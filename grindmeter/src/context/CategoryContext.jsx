@@ -16,11 +16,13 @@ export function CategoryProvider({ children }) {
   const { user } = UserAuth();
   const email = user?.email;
   const [categories, setCategories] = useState([]);
+  const [hiddenCategories, setHiddenCategories] = useState([]);
   const [currentCategory, setCurrentCategory] = useState("None");
 
   useEffect(() => {
     if (!email) {
       setCategories([]);
+      setHiddenCategories([]);
       setCurrentCategory("None");
       return undefined;
     }
@@ -35,7 +37,9 @@ export function CategoryProvider({ children }) {
           if (snapshot.size > 1) {
             console.warn("Multiple category documents found for this account");
           }
-          setCategories(snapshot.docs[0].data().categories);
+          const data = snapshot.docs[0].data();
+          setCategories(data.categories);
+          setHiddenCategories(data.hidden || []);
           return;
         }
         // Empty and cached only means the server hasn't answered yet, so an
@@ -55,6 +59,7 @@ export function CategoryProvider({ children }) {
     <CategoryContext.Provider
       value={{
         categories,
+        hiddenCategories,
         currentCategory,
         setCurrentCategory,
       }}

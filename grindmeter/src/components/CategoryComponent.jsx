@@ -3,7 +3,7 @@ import { useCategoryContext } from "../context/CategoryContext";
 import { UserAuth } from "../context/AuthContext";
 
 export default function CategoryComponent() {
-  const { categories, currentCategory, setCurrentCategory } =
+  const { categories, hiddenCategories, currentCategory, setCurrentCategory } =
     useCategoryContext();
   const { user } = UserAuth();
 
@@ -23,8 +23,14 @@ export default function CategoryComponent() {
         className="absolute inset-0 w-full cursor-pointer appearance-none opacity-0 [color-scheme:dark]"
       >
         <option value="None">No category</option>
+        {/* A hidden category stays listed while it's the one in use */}
         {categories
-          .filter((category) => category !== "None")
+          .filter(
+            (category) =>
+              category !== "None" &&
+              (!hiddenCategories.includes(category) ||
+                category === currentCategory)
+          )
           .map((category) => (
             <option key={category} value={category}>
               {category}

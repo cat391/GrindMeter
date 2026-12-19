@@ -5,6 +5,7 @@ import db from "../firebase-config";
 const toEntry = (snapshot) => {
   const { category, date, duration } = snapshot.data();
   return {
+    id: snapshot.id,
     date,
     category: !category || category === "None" ? "No Category" : category,
     seconds: Number(duration) || 0,
